@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aland · 临深渊</title>
+  <meta name="description" content="临深渊的个人主页：项目、时间线和最近在做什么。">
+  <meta name="theme-color" content="#ffffff">
+
+  <!-- 骨架说明：
+       1. 页面结构写死在 index.html，内容数据全部放在 data.js
+       2. 想改文案只改 data.js，不用碰这里
+       3. 顶部那条点阵渐变由 app.js 画在 canvas 上，纯装饰 -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- 标签页图标：16×16 手绘像素头像（文件名带版本，改图标时换名即可绕开浏览器缓存） -->
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icon-16.png">
+  <link rel="shortcut icon" type="image/png" href="assets/icon-16.png">
+</head>
+<body>
+
+  <!-- 顶部点阵装饰带（类似参考站的 sky，但这里不含天气数据） -->
+  <div class="sky" aria-hidden="true">
+    <canvas id="sky-canvas"></canvas>
+  </div>
+
+  <main class="page">
+
+    <!-- 页面最顶上的一块像素波纹 + 旁边那句催眠文案 -->
+    <div class="hypno">
+      <section class="ripple-top" aria-label="像素波纹动效">
+        <canvas id="portrait-canvas"></canvas>
+      </section>
+      <p class="hypno-text">当你看到这里时，你已经被我催眠了（bushi</p>
+    </div>
+
+    <!-- 抬头：名字 + 导航 + 明暗切换 -->
+    <header class="masthead">
+      <a class="brand" href="#top">ALAND</a>
+
+      <nav class="nav" aria-label="页面内导航">
+        <a href="#now">现在</a>
+        <a href="#projects">项目</a>
+        <a href="#timeline">时间线</a>
+      </nav>
+
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换明暗">
+        <span id="theme-icon">◐</span>
+      </button>
+    </header>
+
+    <!-- 首屏：自我介绍 + 像素风头像 -->
+    <section class="hero" id="top">
+      <div class="hero-text">
+        <h1 id="site-name"></h1>
+        <p class="lede" id="site-lede"></p>
+        <ul class="links" id="site-links"></ul>
+      </div>
+
+      <!-- 头像位换成循环动图：黑猫呼吸 + 眨眼（24 帧、90ms/帧、透明底，72KB）
+           cat-loop.webp 是动图，cat.png 是静态兜底 -->
+      <figure class="portrait" aria-label="像素黑猫循环动图">
+        <picture>
+          <source srcset="assets/cat-loop.webp" type="image/webp">
+          <img src="assets/cat.png" alt="像素风黑猫">
+        </picture>
+      </figure>
+    </section>
+
+    <!-- 现在：最近在读/在做/在想什么 -->
+    <section class="block" id="now">
+      <div class="block-head">
+        <h2>现在</h2>
+        <span class="stamp" id="now-updated"></span>
+      </div>
+      <ul class="now-list" id="now-list"></ul>
+    </section>
+
+    <!-- 项目：卡片网格 -->
+    <section class="block" id="projects">
+      <div class="block-head">
+        <h2>项目</h2>
+        <span class="stamp">GITHUB</span>
+      </div>
+      <div class="project-grid" id="project-grid"></div>
+    </section>
+
+    <!-- 时间线：年份 + 一句话 -->
+    <section class="block" id="timeline">
+      <div class="block-head">
+        <h2>时间线</h2>
+        <span class="stamp">CHAPTERS</span>
+      </div>
+      <ol class="timeline" id="timeline-list"></ol>
+    </section>
+
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+/* ============================================================
+   aland-pages · 1-bit 黑白样式
+   设计约束：只有纯黑和纯白，没有灰色。
+   需要"浅一点"的区块时，用点阵（dither）模拟，而不是 rgba。
+   ============================================================ */
+
+:root {
+  --ink: #000;
+  --paper: #fff;
+  --rule: 2px;
+  --page-width: 760px;
+
+  --font-ui: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --font-text: "Iowan Old Style", "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+}
+
+/* 暗色模式：直接把墨和纸对调，所以所有颜色都必须写成变量 */
+[data-theme="dark"] {
+  --ink: #fff;
+  --paper: #000;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink);
+}
+
+a:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- 点阵填充工具类 ---------- */
+
+/* 25% 浓度：大间距小点 */
+.fill-25 {
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--ink) 0.5px, transparent 0.6px);
+  background-size: 4px 4px;
+}
+
+/* 50% 浓度：等间距点，黑白各半 */
+.fill-50 {
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--ink) 0.5px, transparent 0.6px);
+  background-size: 2px 2px;
+}
+
+/* 75% 浓度：黑底白点 */
+.fill-75 {
+  background-color: var(--ink);
+  background-image: radial-gradient(var(--paper) 0.5px, transparent 0.6px);
+  background-size: 2px 2px;
+}
+
+/* ---------- 顶部点阵装饰带 ---------- */
+
+.sky {
+  height: 76px;
+  border-bottom: var(--rule) solid var(--ink);
+  overflow: hidden;
+}
+
+.sky canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* ---------- 页面容器 ---------- */
+
+.page {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 24px 96px;
+}
+
+/* ---------- 抬头 ---------- */
+
+/* 页面最顶上那块像素波纹（canvas，由 app.js 的 setupPortraitArt 驱动）
+   右边配一句"催眠"文案，两者水平对齐 */
+.hypno {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 28px 0 0;
+}
+
+.ripple-top {
+  flex: 0 0 auto;
+  width: 150px;
+  height: 150px;
+  border: var(--rule) solid var(--ink);
+  overflow: hidden;
+}
+
+.ripple-top canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hypno-text {
+  margin: 0;
+  max-width: 24em;
+  font-family: var(--font-ui);
+  font-size: 18px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  text-indent: 0;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: var(--rule) solid var(--ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.brand {
+  font-weight: 700;
+  border-bottom: none;
+  padding: 2px 6px;
+  background: var(--ink);
+  color: var(--paper);
+  letter-spacing: 0.2em;
+}
+
+.brand:hover {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 var(--rule) var(--ink);
+}
+
+.nav {
+  display: flex;
+  gap: 18px;
+  margin-left: auto;
+}
+
+.nav a {
+  border-bottom: 1px solid transparent;
+}
+
+.nav a:hover {
+  border-bottom-color: var(--ink);
+  background: none;
+  color: var(--ink);
+}
+
+.theme-toggle {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: var(--rule) solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---------- 首屏 ---------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  gap: 36px;
+  align-items: start;
+  padding: 52px 0 44px;
+  border-bottom: var(--rule) solid var(--ink);
+}
+
+.hero h1 {
+  margin: 0 0 14px;
+  font-size: clamp(34px, 6vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.lede {
+  margin: 0 0 22px;
+  max-width: 46ch;
+  font-size: 17px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.links a {
+  border-bottom: 1px solid var(--ink);
+}
+
+/* 头像框：里面是黑猫循环动图。
+   猫本身是黑的，所以留一块固定浅底（暗色主题下也不会消失），不加边框 */
+.portrait {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  margin: 0;
+  padding: 8px;
+  background: #f4f4f6;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.portrait picture,
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.portrait-label {
+  position: relative;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  padding: 3px 6px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+/* ---------- 通用区块 ---------- */
+
+.block {
+  padding: 44px 0 8px;
+  border-bottom: var(--rule) solid var(--ink);
+}
+
+.block-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.block-head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.stamp {
+  margin-left: auto;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  padding: 2px 7px;
+  border: 1px solid var(--ink);
+}
+
+/* ---------- 现在 ---------- */
+
+.now-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.now-list li {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px dotted var(--ink);
+}
+
+.now-list li:first-child {
+  border-top: none;
+}
+
+.now-key {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  padding-top: 3px;
+}
+
+/* ---------- 项目 ---------- */
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+  padding-bottom: 28px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: var(--rule) solid var(--ink);
+  background: var(--paper);
+  transition: none;
+}
+
+.card:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.card-title {
+  font-size: 17px;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  letter-spacing: 0.02em;
+}
+
+.card-desc {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.card-meta {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.card-meta span {
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+}
+
+/* ---------- 时间线 ---------- */
+
+.timeline {
+  margin: 0;
+  padding: 0 0 28px;
+  list-style: none;
+  position: relative;
+}
+
+/* 竖线要和下方圆点的中心对齐，所以左边距按点位置算出来 */
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 67px;
+  top: 6px;
+  bottom: 34px;
+  border-left: 1px solid var(--ink);
+}
+
+.timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 26px;
+  padding: 9px 0;
+}
+
+.timeline .year {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  padding-top: 4px;
+}
+
+.timeline .entry {
+  position: relative;
+}
+
+.timeline .entry::before {
+  content: "";
+  position: absolute;
+  left: -17px;
+  top: 9px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+/* ---------- 页脚 ---------- */
+
+.footer {
+  padding: 34px 0 0;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  line-height: 1.8;
+}
+
+.foot-note {
+  margin: 0 0 8px;
+}
+
+.foot-credit {
+  margin: 0;
+}
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 620px) {
+  .page {
+    padding: 0 18px 64px;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 38px 0 34px;
+  }
+
+  .portrait {
+    width: 110px;
+    height: 110px;
+  }
+
+  .ripple-top {
+    width: 110px;
+    height: 110px;
+    margin-top: 0;
+  }
+
+  .hypno {
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .hypno-text {
+    font-size: 15px;
+    max-width: 12em;
+  }
+
+  .now-list li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .timeline::before {
+    left: 47px;
+  }
+
+  .timeline li {
+    grid-template-columns: 40px 1fr;
+    gap: 20px;
+  }
+}
+
+/* 尊重系统的"减少动态效果"设置 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
